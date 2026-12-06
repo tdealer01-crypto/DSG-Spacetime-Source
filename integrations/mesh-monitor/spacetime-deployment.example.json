@@ -1,0 +1,46 @@
+{
+  "deployment_id": "mesh-monitor-evaluation",
+  "nodes": [
+    {
+      "node_id": "node.monitor",
+      "provider": "customer",
+      "public_label": "Monitoring scheduler",
+      "capabilities": [
+        "schedule"
+      ]
+    },
+    {
+      "node_id": "node.mesh-monitor",
+      "provider": "dsg",
+      "public_label": "External Mesh Monitor",
+      "capabilities": [
+        "mesh.status.read"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "route": {
+        "route_id": "route.mesh.status.read",
+        "source_node": "node.monitor",
+        "target_node": "node.mesh-monitor",
+        "capability": "mesh.status.read",
+        "risk": "low",
+        "approval_required": false
+      },
+      "adapter": {
+        "command": [
+          "/usr/bin/python3",
+          "/ABSOLUTE/PATH/monitor.py",
+          "--route",
+          "--config",
+          "/ABSOLUTE/PATH/config.json"
+        ],
+        "timeout_seconds": 150,
+        "env_allowlist": [
+          "DSG_MESH_ALERT_WEBHOOK"
+        ]
+      }
+    }
+  ]
+}

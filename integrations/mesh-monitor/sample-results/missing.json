@@ -1,0 +1,67 @@
+{
+  "checks": [
+    {
+      "checks": [
+        {
+          "name": "mesh-verification",
+          "reason": "MISSING_OR_AMBIGUOUS_CHECK",
+          "status": "BLOCK"
+        }
+      ],
+      "name": "ci",
+      "observed_count": 0,
+      "reason": "REQUIRED_CHECKS_BLOCK",
+      "status": "BLOCK"
+    },
+    {
+      "checks": [
+        {
+          "name": "guarded",
+          "reason": "EXPECTED_REPORTED_VERDICT",
+          "reported": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "ack_not_counted",
+          "reason": "EXPECTED_REPORTED_VERDICT",
+          "reported": "FAIL",
+          "status": "PASS"
+        },
+        {
+          "name": "retry_not_counted",
+          "reason": "EXPECTED_REPORTED_VERDICT",
+          "reported": "FAIL",
+          "status": "PASS"
+        },
+        {
+          "name": "cookie_gate_missing",
+          "reason": "EXPECTED_REPORTED_VERDICT",
+          "reported": "FAIL",
+          "status": "PASS"
+        },
+        {
+          "name": "allocation_cap_missing",
+          "reason": "EXPECTED_REPORTED_VERDICT",
+          "reported": "FAIL",
+          "status": "PASS"
+        }
+      ],
+      "name": "model_evidence",
+      "reason": "REPORT_CONSISTENCY_PASS",
+      "scope": "hash and source consistency only; no independent solver replay or authenticity proof",
+      "status": "PASS"
+    }
+  ],
+  "mode": "fixture",
+  "notification": {
+    "alert_id": "c07653b4d186217983d70692c70387ad3faee7cb5a2946e65f75115aebc10cc7",
+    "status": "QUEUED_LOCAL"
+  },
+  "observed_at": "2026-12-06T10:06:15.919308+00:00",
+  "report_sha256": "579651745e5e4aab8c90d7705ac52631f0364b8c79939bb7378ed1bf6d5d14b3",
+  "repository": "codehubbers/mesh",
+  "schema": "dsg.mesh.monitor.v1",
+  "scope": "external CI status and model report consistency; solver replay only when configured; not runtime or protocol security proof",
+  "source_sha": "54a5701b98a21c2726f4db52814a689f54398991",
+  "status": "BLOCK"
+}
