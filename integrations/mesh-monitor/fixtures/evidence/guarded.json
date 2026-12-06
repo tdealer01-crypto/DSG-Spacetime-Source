@@ -1,0 +1,48 @@
+{
+  "assumptions_result": "sat",
+  "evidence_sha256": "981001dfb68c25c510baa9176e31bf8785c70ff259c77e93e1912c7feaa65ce6",
+  "model_sha256": "3116d2468a0a9e0edbddd486de4e561e1134aa96d485aa5c0a6fae277acb4d18",
+  "results": [
+    {
+      "counterexample": null,
+      "id": "allocation_is_bounded",
+      "query_sha256": "06f948944e5cc63300ab07c8f4b4bf397704b468592e4540c27057aa659c2ffd",
+      "reason": null,
+      "solver_result": "unsat",
+      "status": "PASS"
+    },
+    {
+      "counterexample": null,
+      "id": "allocation_requires_cookie",
+      "query_sha256": "8f57b8c2b582e31a69e2ad84ab16f664811f0dac5ee5d820d7a57621d61955f2",
+      "reason": null,
+      "solver_result": "unsat",
+      "status": "PASS"
+    },
+    {
+      "counterexample": null,
+      "id": "budget_preserved",
+      "query_sha256": "3f6314725cea33aba8bd027ef161033e2b624dd485b5a375cc5e95052b8f6625",
+      "reason": null,
+      "solver_result": "unsat",
+      "status": "PASS"
+    }
+  ],
+  "schema": "dsg.invariant-evidence.v1",
+  "scope": "model only; not implementation or cryptographic security proof",
+  "solver": {
+    "name": "Z3",
+    "timeout_ms": 2000,
+    "version": "4.13.3.0"
+  },
+  "source": {
+    "mesh_base_commit": "3051948e8f87b49bcf9251c4eb95bb5bdf4c05fa",
+    "mesh_proposal": "https://github.com/codehubbers/mesh/pull/19",
+    "mesh_proposal_head": "54a5701b98a21c2726f4db52814a689f54398991",
+    "mesh_suite_2_blob": "da55c705a37ed68352f645744c4710557b2f86f2",
+    "model_scope": "abstract single transition; not implementation",
+    "verifier_git_commit": "c3b4104289d9e039b0a15bca4842868af4f2707f"
+  },
+  "status": "PASS",
+  "tool_version": "0.1.0"
+}

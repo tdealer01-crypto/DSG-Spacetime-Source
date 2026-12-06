@@ -1,0 +1,30 @@
+test_ambiguous_check (test_monitor.MonitorTests.test_ambiguous_check) ... ok
+test_bad_check_sha (test_monitor.MonitorTests.test_bad_check_sha) ... ok
+test_ci_failure_queues_alert (test_monitor.MonitorTests.test_ci_failure_queues_alert) ... ok
+test_cli_exit_codes (test_monitor.MonitorTests.test_cli_exit_codes) ... ok
+test_config_target_fixed (test_monitor.MonitorTests.test_config_target_fixed) ... ok
+test_expected_weakened_fail_is_not_alarm (test_monitor.MonitorTests.test_expected_weakened_fail_is_not_alarm) ... ok
+test_fixture_never_sends (test_monitor.MonitorTests.test_fixture_never_sends) ... ok
+test_fixture_pass (test_monitor.MonitorTests.test_fixture_pass) ... ok
+test_hash_tamper (test_monitor.MonitorTests.test_hash_tamper) ... ok
+test_incomplete_pagination (test_monitor.MonitorTests.test_incomplete_pagination) ... ok
+test_invalid_webhook (test_monitor.MonitorTests.test_invalid_webhook) ... ok
+test_live_uses_fixed_read_endpoint (test_monitor.MonitorTests.test_live_uses_fixed_read_endpoint) ... ok
+test_missing_report (test_monitor.MonitorTests.test_missing_report) ... ok
+test_model_tamper (test_monitor.MonitorTests.test_model_tamper) ... ok
+test_network_failure_blocks (test_monitor.MonitorTests.test_network_failure_blocks) ... ok
+test_no_checks_blocks (test_monitor.MonitorTests.test_no_checks_blocks) ... ok
+test_no_mesh_write_method (test_monitor.MonitorTests.test_no_mesh_write_method) ... ok
+test_pending (test_monitor.MonitorTests.test_pending) ... ok
+test_replay_missing_executable_blocks (test_monitor.MonitorTests.test_replay_missing_executable_blocks) ... ok
+test_required_replay_without_verifier_blocks (test_monitor.MonitorTests.test_required_replay_without_verifier_blocks) ... ok
+test_route_denies_fixture (test_monitor.MonitorTests.test_route_denies_fixture) ... ok
+test_route_denies_payload_overrides (test_monitor.MonitorTests.test_route_denies_payload_overrides) ... ok
+test_webhook_failure_retains_alert (test_monitor.MonitorTests.test_webhook_failure_retains_alert) ... ok
+test_webhook_send_and_deduplicate (test_monitor.MonitorTests.test_webhook_send_and_deduplicate) ... ok
+test_wrong_source (test_monitor.MonitorTests.test_wrong_source) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 4.062s
+
+OK

@@ -1,0 +1,48 @@
+{
+  "assumptions_result": "sat",
+  "evidence_sha256": "8a4d238b8168ee149234965237f69e8ff76e97e79bd8f0379bbb070c88f7f6cb",
+  "model_sha256": "516b75738e0385acdbc1bbe1b734e5601cdf28a77f34975860681b82381bb07e",
+  "results": [
+    {
+      "counterexample": null,
+      "id": "allocation_is_bounded",
+      "query_sha256": "8c28b8f79e7bf1c74dbce2b10d0ed3ef106560ea050c5ff028df6fa8d24ef140",
+      "reason": null,
+      "solver_result": "unsat",
+      "status": "PASS"
+    },
+    {
+      "counterexample": null,
+      "id": "allocation_requires_cookie",
+      "query_sha256": "20e2cb7afcb697d2c7bf1d8c054d23021d63b203738669313ec97ed8559d8431",
+      "reason": null,
+      "solver_result": "unsat",
+      "status": "PASS"
+    },
+    {
+      "counterexample": "dsg_cookie_cells -> 0\ndsg_cookie_valid -> true\ndsg_incoming -> 0\ndsg_ack_cells -> 0\ndsg_retry_cells -> 1\ndsg_received_cells -> 0\ndsg_sent_cells -> 0\ndsg_allocate -> true\ndsg_handshake_cells -> 0\ndsg_allocated -> 1\ndsg_limit -> 1\ndsg_verified -> false\ndsg_sent -> 0\ndsg_received -> 0\n",
+      "id": "budget_preserved",
+      "query_sha256": "d3159d8864b9593b09567311ece055f718dd0d27d45f264209e819c4f7d366bd",
+      "reason": null,
+      "solver_result": "sat",
+      "status": "FAIL"
+    }
+  ],
+  "schema": "dsg.invariant-evidence.v1",
+  "scope": "model only; not implementation or cryptographic security proof",
+  "solver": {
+    "name": "Z3",
+    "timeout_ms": 2000,
+    "version": "4.13.3.0"
+  },
+  "source": {
+    "mesh_base_commit": "3051948e8f87b49bcf9251c4eb95bb5bdf4c05fa",
+    "mesh_proposal": "https://github.com/codehubbers/mesh/pull/19",
+    "mesh_proposal_head": "54a5701b98a21c2726f4db52814a689f54398991",
+    "mesh_suite_2_blob": "da55c705a37ed68352f645744c4710557b2f86f2",
+    "model_scope": "abstract single transition; not implementation",
+    "verifier_git_commit": "c3b4104289d9e039b0a15bca4842868af4f2707f"
+  },
+  "status": "FAIL",
+  "tool_version": "0.1.0"
+}

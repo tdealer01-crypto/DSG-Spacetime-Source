@@ -1,0 +1,247 @@
+{
+  "schema": "dsg.invariants.v1",
+  "variables": {
+    "received": "Int",
+    "sent": "Int",
+    "received_cells": "Int",
+    "sent_cells": "Int",
+    "incoming": "Int",
+    "cookie_cells": "Int",
+    "ack_cells": "Int",
+    "retry_cells": "Int",
+    "handshake_cells": "Int",
+    "allocated": "Int",
+    "limit": "Int",
+    "verified": "Bool",
+    "cookie_valid": "Bool",
+    "allocate": "Bool"
+  },
+  "assumptions": [
+    [
+      ">=",
+      "received",
+      0
+    ],
+    [
+      ">=",
+      "sent",
+      0
+    ],
+    [
+      ">=",
+      "received_cells",
+      0
+    ],
+    [
+      ">=",
+      "sent_cells",
+      0
+    ],
+    [
+      ">=",
+      "incoming",
+      0
+    ],
+    [
+      ">=",
+      "cookie_cells",
+      0
+    ],
+    [
+      ">=",
+      "ack_cells",
+      0
+    ],
+    [
+      ">=",
+      "retry_cells",
+      0
+    ],
+    [
+      ">=",
+      "handshake_cells",
+      0
+    ],
+    [
+      ">=",
+      "allocated",
+      0
+    ],
+    [
+      ">=",
+      "limit",
+      0
+    ],
+    [
+      "=",
+      "received",
+      [
+        "*",
+        1200,
+        "received_cells"
+      ]
+    ],
+    [
+      "=",
+      "sent",
+      [
+        "*",
+        1200,
+        "sent_cells"
+      ]
+    ],
+    [
+      "=>",
+      "verified",
+      "cookie_valid"
+    ],
+    [
+      "=>",
+      [
+        "not",
+        "verified"
+      ],
+      [
+        "<=",
+        "sent",
+        "received"
+      ]
+    ],
+    [
+      "<=",
+      "cookie_cells",
+      1
+    ],
+    [
+      ">=",
+      "limit",
+      1
+    ],
+    [
+      "=>",
+      [
+        "not",
+        "allocate"
+      ],
+      [
+        "=",
+        "allocated",
+        0
+      ]
+    ],
+    [
+      "=>",
+      "allocate",
+      [
+        ">",
+        "allocated",
+        0
+      ]
+    ],
+    [
+      "=>",
+      [
+        "not",
+        "verified"
+      ],
+      [
+        "<=",
+        [
+          "*",
+          1200,
+          [
+            "+",
+            "cookie_cells",
+            [
+              "+",
+              "ack_cells",
+              [
+                "+",
+                "retry_cells",
+                "handshake_cells"
+              ]
+            ]
+          ]
+        ],
+        [
+          "-",
+          [
+            "+",
+            "received",
+            [
+              "*",
+              1200,
+              "incoming"
+            ]
+          ],
+          "sent"
+        ]
+      ]
+    ],
+    [
+      "=>",
+      "allocate",
+      [
+        "<=",
+        "allocated",
+        "limit"
+      ]
+    ]
+  ],
+  "properties": {
+    "budget_preserved": [
+      "=>",
+      [
+        "not",
+        "verified"
+      ],
+      [
+        "<=",
+        [
+          "+",
+          "sent",
+          [
+            "*",
+            1200,
+            [
+              "+",
+              "cookie_cells",
+              [
+                "+",
+                "ack_cells",
+                [
+                  "+",
+                  "retry_cells",
+                  "handshake_cells"
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "+",
+          "received",
+          [
+            "*",
+            1200,
+            "incoming"
+          ]
+        ]
+      ]
+    ],
+    "allocation_requires_cookie": [
+      "=>",
+      "allocate",
+      "cookie_valid"
+    ],
+    "allocation_is_bounded": [
+      "=>",
+      "allocate",
+      [
+        "<=",
+        "allocated",
+        "limit"
+      ]
+    ]
+  }
+}
