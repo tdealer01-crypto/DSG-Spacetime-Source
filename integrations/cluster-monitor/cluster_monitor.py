@@ -21,7 +21,7 @@ digest, atomic_json, aggregate = _monitor.digest, _monitor.atomic_json, _monitor
 MAX_INPUT = 65536
 SCOPE = "operator-supplied snapshot and abstract node/storage model only; not Windows quorum, live telemetry, authorization or execution proof"
 PATTERN = re.compile(
-    r"(Take|Maximize offline up to) ([0-9]{1,6}) nodes(?: offline)?; "
+    r"(?:Take ([0-9]{1,6}) nodes offline|Maximize offline up to ([0-9]{1,6}) nodes); "
     r"keep at least ([0-9]{1,6}) active nodes; "
     r"reserve ([0-9]{1,12}) GiB; keep at least ([0-9]{1,12}) GiB free\.",
     re.ASCII,
@@ -33,9 +33,10 @@ def parse_request(text):
     match = PATTERN.fullmatch(text)
     if not match:
         raise ValueError("UNSUPPORTED_OR_AMBIGUOUS_REQUEST")
-    action, cap, minimum, reserve, free = match.groups()
+    fixed, maximum, minimum, reserve, free = match.groups()
+    cap = fixed if fixed is not None else maximum
     return {
-        "objective": "max_offline" if action.startswith("Maximize") else "fixed",
+        "objective": "fixed" if fixed is not None else "max_offline",
         "offline_cap": int(cap), "minimum_active": int(minimum),
         "reserve_gib": int(reserve), "minimum_free_gib": int(free),
     }
