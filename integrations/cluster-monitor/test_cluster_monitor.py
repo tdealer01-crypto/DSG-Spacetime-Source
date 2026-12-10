@@ -24,6 +24,8 @@ class ClusterTests(unittest.TestCase):
 
     def test_ambiguous(self):
         self.assertEqual(m.evaluate(SNAPSHOT, "Keep the cluster safe")["status"], "BLOCK")
+        self.assertEqual(m.evaluate(SNAPSHOT, FIXED.replace("nodes offline", "nodes"))["status"], "BLOCK")
+        self.assertEqual(m.evaluate(SNAPSHOT, OPT.replace("nodes;", "nodes offline;"), 2)["status"], "BLOCK")
 
     def test_missing_and_boolean_data(self):
         bad = dict(SNAPSHOT)
