@@ -1,0 +1,7 @@
+{
+  "schema": "dsg.cluster.snapshot.v1",
+  "origin": "fixture",
+  "total_nodes": 8,
+  "active_nodes": 8,
+  "free_storage_gib": 200
+}
