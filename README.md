@@ -209,3 +209,7 @@ dsg-spacetime --help
 This repository is **Proprietary / all rights reserved** under the `DSG SPACETIME PROPRIETARY SOURCE-VISIBLE LICENSE` included as `LICENSE`.
 
 Public visibility is provided for inspection and evaluation only under those terms. It is **not** an open-source license and does not grant a general right to use, modify, redistribute, sublicense, commercialize, or create derivative works from the source.
+
+## Candidate route approval contract
+
+For approval-required or high/critical Routes, an approval identifier alone is not authorization. The candidate runtime requires a deployment-provisioned `ApprovalVerifier` with an independent Ed25519 public key, trusted receipt lookup, and atomic durable claim callback. The signed `dsg-spacetime-route-approval/v1` receipt binds deployment, exact Plan hash, Route, full AgentIdentity, payload hash, decision and a validity window of at most 300 seconds. `authorize` checks eligibility without consuming; `execute` verifies again and claims before adapter dispatch. Replays, missing/untrusted receipts and uncertain claims fail closed. Never pass user-supplied callbacks or keys through MCP, and never configure the entitlement signing key as the approval key. This is a verifier interface, not an approval issuer or distributed ledger. Deployment must supply the existing independent authority, durable shared claim storage and authenticated principal binding; the CLI/MCP configuration does not provision them automatically. Candidate only, not a production deployment or compatibility claim.

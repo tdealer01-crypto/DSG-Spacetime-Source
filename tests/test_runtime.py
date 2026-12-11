@@ -236,3 +236,86 @@ def test_evidence_tampering_is_detected():
     assert evidence is not None
     runtime.evidence.records[0] = evidence.model_copy(update={"result_hash": "tampered"})
     assert runtime.verify_evidence_chain() is False
+
+
+def test_protected_route_signed_approval_and_restart(tmp_path):
+    import sqlite3
+    import time
+    from dsg_spacetime.runtime import ApprovalVerifier, _hash
+
+    route_id = "route.ai-github.protected"
+    owner = AgentIdentity(agent_id="owner", principal="fixture:owner")
+    plan = Plan(plan_id="protected-fixture", intent="synthetic approved write",
+                participants=(owner,), route_ids=(route_id,))
+    signer = Ed25519PrivateKey.generate()
+    key = base64.b64encode(signer.public_key().public_bytes(
+        serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
+    records = {}
+    calls = []
+    dbpath = tmp_path / "claims.sqlite"
+    with sqlite3.connect(dbpath) as db:
+        db.execute("CREATE TABLE claims (deployment TEXT, approval_id TEXT, digest TEXT, PRIMARY KEY (deployment, approval_id))")
+
+    def claim(deployment, approval_id, digest):
+        with sqlite3.connect(dbpath) as db:
+            return db.execute("INSERT OR IGNORE INTO claims VALUES (?,?,?)",
+                              (deployment, approval_id, digest)).rowcount == 1
+
+    def runtime(verify):
+        rt = make_runtime(licensed_routes=("route.ai-github.write", route_id))
+        rt.approval_verifier = verify
+        rt.register_route(Route(route_id=route_id, source_node="node.ai",
+                                target_node="node.github", capability="source.write",
+                                risk="high", approval_required=True),
+                          lambda payload: calls.append(payload) or {"ok": True})
+        rt.bind_plan(plan)
+        return rt
+
+    req = ExecutionRequest(plan_id=plan.plan_id, plan_hash=plan.plan_hash,
+                           route_id=route_id, agent=owner,
+                           payload={"commit": "fixture"}, approval_id="a"*32)
+    now = int(time.time())
+    body = {"schema": ApprovalVerifier.SCHEMA, "approval_id": req.approval_id,
+            "deployment_id": "deployment-1", "plan_id": plan.plan_id,
+            "plan_hash": plan.plan_hash, "route_id": route_id,
+            "agent": owner.model_dump(mode="json"), "payload_sha256": _hash(req.payload),
+            "decision": "APPROVE", "issued": now-1, "expires": now+60}
+    def receipt(**changes):
+        payload = {**body, **changes}
+        return {"payload": payload, "signature_b64": base64.b64encode(signer.sign(_canonical(payload))).decode()}
+    verifier = ApprovalVerifier(key, lookup=records.get, claim=claim)
+    assert runtime(None).execute(req)[0].reason == "APPROVAL_VERIFIER_REQUIRED"
+    rt = runtime(verifier)
+    assert rt.execute(req.model_copy(update={"approval_id": None}))[0].reason == "APPROVAL_REQUIRED"
+    assert rt.execute(req)[0].verdict == "BLOCK"
+    for changed in ({"deployment_id": "wrong"}, {"route_id": "wrong"},
+                    {"plan_hash": "0"*64}, {"agent": {"agent_id": "owner", "principal": "other"}},
+                    {"payload_sha256": "0"*64}, {"expires": now-1}, {"decision": "DENY"}):
+        records[req.approval_id] = receipt(**changed)
+        assert rt.execute(req)[0].verdict == "BLOCK"
+    records[req.approval_id] = {**receipt(), "signature_b64": base64.b64encode(b"x"*64).decode()}
+    assert rt.execute(req)[0].verdict == "BLOCK"
+    records[req.approval_id] = receipt()
+    assert rt.execute(req.model_copy(update={"agent": owner.model_copy(update={"principal": "other"})}))[0].verdict == "BLOCK"
+    assert rt.execute(req.model_copy(update={"payload": {"commit": "different"}}))[0].verdict == "BLOCK"
+    assert not calls
+    assert rt.authorize(req).verdict == "ALLOW"
+    with sqlite3.connect(dbpath) as db:
+        assert db.execute("SELECT count(*) FROM claims").fetchone()[0] == 0
+    dec, result, evidence = rt.execute(req)
+    assert dec.verdict == "ALLOW" and result == {"ok": True} and evidence
+    assert rt.verify_evidence_chain()
+    assert runtime(verifier).execute(req)[0].reason == "APPROVAL_ALREADY_CONSUMED"
+    assert len(calls) == 1
+
+def test_same_agent_id_wrong_principal_blocked():
+    rt = make_runtime()
+    owner = AgentIdentity(agent_id="same", principal="fixture:owner")
+    plan = Plan(plan_id="exact-identity", intent="synthetic", participants=(owner,),
+                route_ids=("route.ai-github.write",))
+    rt.bind_plan(plan)
+    req = ExecutionRequest(plan_id=plan.plan_id, plan_hash=plan.plan_hash,
+                           route_id=plan.route_ids[0], agent=owner.model_copy(update={"principal": "other"}),
+                           payload={"commit": "fixture"})
+    assert rt.execute(req)[0].reason == "AGENT_NOT_PLAN_BOUND"
+    assert rt.evidence.records == []

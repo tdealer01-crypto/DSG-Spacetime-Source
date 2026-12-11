@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Callable, Iterable, Literal
@@ -157,6 +158,71 @@ class LicenseVerifier:
             raise PermissionError("ENTITLEMENT_SIGNATURE_INVALID") from exc
 
 
+class ApprovalVerifier:
+    """Verify a deployment-pinned authority receipt; never issue approvals.
+
+    lookup and claim are trusted server-side storage adapters, not MCP input.
+    claim must atomically consume the approval ID exactly once across workers
+    and restarts before dispatch. A failed/uncertain claim must not be retried.
+    No default in-memory claim store or fallback approval authority is supplied.
+    """
+
+    SCHEMA = "dsg-spacetime-route-approval/v1"
+
+    def __init__(self, public_key_b64: str, *, lookup: Callable, claim: Callable):
+        self._raw_key = base64.b64decode(public_key_b64, validate=True)
+        self._key = Ed25519PublicKey.from_public_bytes(self._raw_key)
+        if not callable(lookup) or not callable(claim):
+            raise ValueError("APPROVAL_STORE_REQUIRED")
+        self._lookup, self._claim = lookup, claim
+
+    def verify(self, request: ExecutionRequest, *, deployment_id: str) -> str:
+        approval_id = request.approval_id
+        if not isinstance(approval_id, str) or not re.fullmatch(r"[a-f0-9]{32}", approval_id):
+            raise PermissionError("APPROVAL_ID_INVALID")
+        try:
+            doc = self._lookup(approval_id)
+            if type(doc) is not dict or set(doc) != {"payload", "signature_b64"}:
+                raise ValueError()
+            # Snapshot the trusted-store response so verified bytes cannot
+            # change between hashing and signature verification.
+            payload = json.loads(_canonical(doc["payload"]))
+            sig = base64.b64decode(doc["signature_b64"], validate=True)
+            self._key.verify(sig, _canonical(payload))
+            if type(payload) is not dict or set(payload) != {
+                "schema", "approval_id", "deployment_id", "plan_id", "plan_hash",
+                "route_id", "agent", "payload_sha256", "decision", "issued", "expires"
+            }:
+                raise ValueError()
+        except Exception:
+            raise PermissionError("APPROVAL_SIGNATURE_OR_STORE_INVALID") from None
+        expected = {
+            "schema": self.SCHEMA, "approval_id": approval_id,
+            "deployment_id": deployment_id, "plan_id": request.plan_id,
+            "plan_hash": request.plan_hash, "route_id": request.route_id,
+            "agent": request.agent.model_dump(mode="json"),
+            "payload_sha256": _hash(request.payload), "decision": "APPROVE",
+        }
+        if any(payload[k] != v for k, v in expected.items()):
+            raise PermissionError("APPROVAL_BINDING_MISMATCH")
+        now = int(datetime.now(timezone.utc).timestamp())
+        issued, expires = payload["issued"], payload["expires"]
+        if type(issued) is not int or type(expires) is not int or not issued <= now < expires or not 0 < expires-issued <= 300:
+            raise PermissionError("APPROVAL_EXPIRED_OR_FUTURE")
+        return _hash({"payload": payload, "signature_b64": base64.b64encode(sig).decode("ascii")})
+
+    def consume(self, request: ExecutionRequest, digest: str, *, deployment_id: str) -> None:
+        # Recheck signature, binding and expiry before the durable claim.
+        if self.verify(request, deployment_id=deployment_id) != digest:
+            raise PermissionError("APPROVAL_CHANGED")
+        try:
+            claimed = self._claim(deployment_id, request.approval_id, digest)
+        except Exception:
+            raise PermissionError("APPROVAL_CLAIM_UNCERTAIN") from None
+        if claimed is not True:
+            raise PermissionError("APPROVAL_ALREADY_CONSUMED")
+
+
 Adapter = Callable[[dict[str, Any]], dict[str, Any]]
 
 
@@ -211,10 +277,17 @@ class SpacetimeRuntime:
         deployment_id: str,
         license_verifier: LicenseVerifier,
         entitlement: Entitlement,
+        approval_verifier: ApprovalVerifier | None = None,
     ) -> None:
         self.deployment_id = deployment_id
         self.license_verifier = license_verifier
         self.entitlement = entitlement
+        if approval_verifier is not None:
+            if type(approval_verifier) is not ApprovalVerifier:
+                raise ValueError("APPROVAL_VERIFIER_INVALID")
+            if approval_verifier._raw_key == license_verifier._key.public_bytes_raw():
+                raise ValueError("APPROVAL_KEY_ROLE")
+        self.approval_verifier = approval_verifier
         self.nodes: dict[str, Node] = {}
         self.routes: dict[str, Route] = {}
         self.plans: dict[str, Plan] = {}
@@ -258,6 +331,12 @@ class SpacetimeRuntime:
         )
 
     def authorize(self, request: ExecutionRequest) -> Decision:
+        # Read-only eligibility; successful protected execution also needs
+        # an atomic claim in execute. No consumption from plan inspection.
+        return self._authorize(request)[0]
+
+    def _authorize(self, request: ExecutionRequest) -> tuple[Decision, str | None]:
+        approval_digest = None
         reason = "ALLOW"
         verdict: Verdict = "ALLOW"
         try:
@@ -277,8 +356,8 @@ class SpacetimeRuntime:
                     raise PermissionError("ROUTE_NOT_LICENSED")
             elif self.entitlement.route_limit is None:
                 raise PermissionError("ENTITLEMENT_SCOPE_INVALID")
-            participant_ids = {participant.agent_id for participant in plan.participants}
-            if request.agent.agent_id not in participant_ids:
+            participants = [p for p in plan.participants if p.agent_id == request.agent.agent_id]
+            if len(participants) != 1 or participants[0] != request.agent:
                 raise PermissionError("AGENT_NOT_PLAN_BOUND")
             route = self.routes.get(request.route_id)
             if route is None:
@@ -286,6 +365,11 @@ class SpacetimeRuntime:
             if route.risk in {"high", "critical"} or route.approval_required:
                 if not request.approval_id:
                     raise PermissionError("APPROVAL_REQUIRED")
+                if self.approval_verifier is None:
+                    raise PermissionError("APPROVAL_VERIFIER_REQUIRED")
+                approval_digest = self.approval_verifier.verify(request, deployment_id=self.deployment_id)
+            elif request.approval_id is not None:
+                raise PermissionError("APPROVAL_ROUTE_MISMATCH")
         except Exception as exc:
             verdict = "BLOCK"
             reason = str(exc) or exc.__class__.__name__
@@ -296,7 +380,8 @@ class SpacetimeRuntime:
             "plan_id": request.plan_id,
             "route_id": request.route_id,
             "agent_id": request.agent.agent_id,
-            "request_hash": _hash(request.model_dump(mode="json", exclude={"payload"})),
+            "request_hash": _hash(request.model_dump(mode="json")),
+            "approval_receipt_sha256": approval_digest,
         }
         return Decision(
             verdict=verdict,
@@ -304,10 +389,13 @@ class SpacetimeRuntime:
             plan_id=request.plan_id,
             route_id=request.route_id,
             decision_hash=_hash(decision_body),
-        )
+        ), approval_digest
 
     def execute(self, request: ExecutionRequest) -> tuple[Decision, dict[str, Any] | None, EvidenceRecord | None]:
-        decision = self.authorize(request)
+        # A frozen model may still contain a mutable nested payload. Snapshot
+        # the exact JSON before authorization and never dispatch caller-owned bytes.
+        request = ExecutionRequest.model_validate_json(request.model_dump_json())
+        decision, approval_digest = self._authorize(request)
         if decision.verdict != "ALLOW":
             return decision, None, None
 
@@ -322,6 +410,16 @@ class SpacetimeRuntime:
             )
             return blocked, None, None
 
+        if approval_digest is not None:
+            try:
+                self.approval_verifier.consume(request, approval_digest, deployment_id=self.deployment_id)
+            except Exception as exc:
+                reason = str(exc) if type(exc) is PermissionError else "APPROVAL_CLAIM_UNCERTAIN"
+                return Decision(
+                    verdict="BLOCK", reason=reason, plan_id=request.plan_id,
+                    route_id=request.route_id,
+                    decision_hash=_hash({"previous": decision.decision_hash, "reason": reason}),
+                ), None, None
         request_hash = _hash(request.payload)
         try:
             result = adapter(dict(request.payload))

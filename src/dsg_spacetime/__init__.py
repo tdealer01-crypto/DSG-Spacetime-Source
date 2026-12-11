@@ -1,6 +1,7 @@
 from .planner import AIPlanProposal, AIPlanner, Composer, RouteIntent
 from .runtime import (
     AgentIdentity,
+    ApprovalVerifier,
     Decision,
     Entitlement,
     EvidenceRecord,
@@ -15,6 +16,7 @@ __all__ = [
     "AIPlanProposal",
     "AIPlanner",
     "AgentIdentity",
+    "ApprovalVerifier",
     "Composer",
     "Decision",
     "Entitlement",
