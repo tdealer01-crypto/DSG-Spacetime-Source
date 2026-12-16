@@ -13,3 +13,5 @@ python3 integrations/cluster-monitor/verify_bundle.py /path/to/downloaded/bundle
 ```
 
 Verify SHA-256 against manifest.json, inspect per-vector rows and trace, and use reproduce-r4.sh for a fresh execution. New ledger hashes differ by run. M10 raw data and Windows operational validation are not included. No ACVP certification or CNSA compliance claim.
+
+Public download/readback was verified in separate DSG-operated AWS CI build `dsg-one-standalone-ci:80c4bd56-630b-4a23-8cb7-21d48a00a743`; see [receipt](public-readback.json). The immutable eight-file archive is [here](https://github.com/tdealer01-crypto/DSG-Spacetime-Source/tree/0279511377ccda7ae08a9320db3746dcaf8e2076/integrations/cluster-monitor/evidence/r4-2026-12-16-a8a23b9e/). Independent external reproduction is pending.

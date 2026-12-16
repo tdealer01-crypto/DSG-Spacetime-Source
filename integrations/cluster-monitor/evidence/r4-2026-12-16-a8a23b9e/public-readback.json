@@ -1,0 +1,20 @@
+{
+  "schema": "dsg.cluster.r4.public-readback.v1",
+  "archive_commit": "0279511377ccda7ae08a9320db3746dcaf8e2076",
+  "tested_source": "63e2138c4e2e865b154fdc098312a25613756a06",
+  "evidence_build": "dsg-one-standalone-ci:a8a23b9e-904b-4537-ae06-607f78cd4ddc",
+  "verification_build": "dsg-one-standalone-ci:80c4bd56-630b-4a23-8cb7-21d48a00a743",
+  "region": "ap-southeast-1",
+  "completed_at": "2026-12-16T10:37:37.412000+00:00",
+  "status": "PASS",
+  "public_files_downloaded": 8,
+  "artifact_hashes_verified": 7,
+  "manifest_sha256": "97426bd8d890d8b5666a01aea38ba69772c9b0423b4f14c29fb8e34442277ca5",
+  "ledger_records": 6,
+  "negative_controls": {
+    "file_tamper": "PASS",
+    "chain_tamper": "PASS",
+    "wrong_source": "PASS"
+  },
+  "scope": "DSG-operated separate AWS CI run using unauthenticated public file downloads, not third-party attestation or independent external reproduction."
+}

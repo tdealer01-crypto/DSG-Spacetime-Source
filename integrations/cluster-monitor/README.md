@@ -65,3 +65,7 @@ M10 raw data, live Windows cryptographic implementation correctness, Windows clu
 ### Published evidence bundle — 16 December 2026
 
 [New execution evidence bundle](evidence/r4-2026-12-16-a8a23b9e/README.md), tested source `63e2138c4e2e865b154fdc098312a25613756a06`, build `dsg-one-standalone-ci:a8a23b9e-904b-4537-ae06-607f78cd4ddc`. The original R4 historical artifacts are not recovered. New execution: 134/134 regression and integration; 360/360 pinned NIST sample vectors. The bundle includes manifest, ACVP report, evidence JSONL, trace, three file states and suite results. Public bytes are subject to separate post-publication readback verification; this is not a claim of external reviewer reproduction.
+
+### Public readback verification — PASS
+
+A separate AWS Singapore build `dsg-one-standalone-ci:80c4bd56-630b-4a23-8cb7-21d48a00a743` downloaded all eight files without authentication from immutable archive commit `0279511377ccda7ae08a9320db3746dcaf8e2076`, checked the seven artifact hashes, validated six evidence records and passed three tamper/wrong-source negative controls. Manifest SHA-256: `97426bd8d890d8b5666a01aea38ba69772c9b0423b4f14c29fb8e34442277ca5`. See [readback receipt](evidence/r4-2026-12-16-a8a23b9e/public-readback.json). This is a DSG-operated check of public availability and internal consistency, not external reviewer attestation or proof of the historical CI run. The archive commit is distinct from the tested source commit. External reproduction remains pending.
