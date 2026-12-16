@@ -1,4 +1,4 @@
-# DSG Cluster Verification Monitor — R2 integration candidate
+# DSG Cluster Verification Monitor — R4 QA integration candidate
 
 A separate read-only evaluation adapter extending PR #5. Existing Mesh files and core runtime are not changed. Reuses PR #5 digest, aggregation and atomic JSON persistence. No cluster commands, credentials, external webhooks, live Microsoft API, or production access.
 
@@ -20,10 +20,10 @@ Snapshot data must be labeled fixture or operator_export. No actual ClusterTriag
 
 ## Remaining acceptance gates
 
-- Exact-head test execution using reviewed PR #5 and pinned verifier; existing PR #5 evidence cannot certify this new adapter.
+- Historical R4 exact-head AWS QA recorded 134/134 regression and integration tests plus 360/360 NIST reference sample-vector tests (494/494). The historical run did not retain full artifacts; a new evidence-bearing run is tracked separately.
 - AIMO: private source remains private; connect an approved solver route and verify candidate provenance and independent optimality. No endpoint, credential or entitlement is bundled.
 - Confirm ClusterTriage export contract and formal invariants with its maintainer; test a disposable environment. No claim of real Windows quorum verification.
-- Recheck Mesh regression; grant separate external evaluation permission, then package the exact tested SHA. No production deployment or external notification.
+- Mesh regression passed in historical R4; separate external evaluation permission is still required for reproduction. No production deployment or external notification.
 
 Historical baseline: https://github.com/tdealer01-crypto/DSG-Spacetime-Source/pull/5#issuecomment-7455811891
 
@@ -46,3 +46,18 @@ Optional QA only, separate from the Cluster Monitor policy verdict. Uses pinned 
 ## R4: public Spacetime runtime integration QA
 
 Run the full public runtime pytest suite plus existing standalone verifier, cluster/mesh regressions and pinned NIST sample vectors. The added pytest cases use the actual public Spacetime Composer, signed disposable QA entitlement, fixed executable adapters, file mutation and restore, independent byte/hash readback, persisted JSONL evidence reopen and tamper rejection. The M10 assessment route consumes explicit fixtures only. No external Windows cluster or production authentication, live Workroom, commercial trust root, arbitrary file operations, or live M10 collector is tested. The QA entitlement is synthetic and applies only to the temporary test deployment. Actual file rollback does not prove rollback of cluster configuration, external sessions or traffic. No CMR dependency.
+
+## R4 evidence-bearing reproduction
+
+Historical R4 source `52973a8c2fed3af43130516e2c15e0609f50bad6`, AWS build `dsg-one-standalone-ci:39757b8a-4463-4a5c-a1c4-7eb0fc22b18f`: 134/134 formal/policy/runtime QA (22 standalone, 49 cluster, 25 mesh, 38 runtime) and 360/360 NIST sample vectors (180 ML-KEM, 180 ML-DSA), total 494/494 as recorded internally. Original complete artifacts were not retained. New evidence bundles are distinct executions, not reconstruction of the historical ledger. This is **not a production release**.
+
+After separate evaluation permission, check out the exact evidence-bearing source SHA recorded in the published manifest, then from repository root (Linux, Python 3.11+, Git, curl):
+
+```sh
+bash integrations/cluster-monitor/reproduce-r4.sh /tmp/new-r4-evidence
+python3 integrations/cluster-monitor/verify_bundle.py /tmp/new-r4-evidence
+```
+
+Reproduction pins the standalone verifier commit, z3-solver 4.13.3.0, kyber-py 1.2.0, dilithium-py 1.4.0 and the five NIST blobs; other resolved dependencies and environment are recorded. A fresh ledger/plan has fresh timestamps and hashes. ACVP report may be byte-identical. The archive verifier uses only Python standard library, checks every allowlisted artifact, six execution records, plan/decision/result linkage, file-state hashes and vector counts. It is an internal consistency check, not an independent AWS attestation or cryptographic certification; a manifest can be replaced with a fabricated internally consistent bundle. External reviewer must independently reproduce and review the code and measurement sources.
+
+M10 raw data, live Windows cryptographic implementation correctness, Windows cluster/session/traffic restoration, ACVP certification and CNSA compliance remain unverified. No production credentials, private trust roots, lab access or collector installation are included. Source-visible proprietary license, separate evaluation permission required.
