@@ -55,7 +55,15 @@ def run(root):
                     elif name=="ML-DSA-keyGen-FIPS204":
                         op="keyGen"; ok=alg._keygen_internal(hx("seed"))==(hx("pk"),hx("sk"))
                     elif name=="ML-DSA-sigGen-FIPS204":
-                        op="sigGen"; rnd=hx("rng") if "rng" in t else bytes(32)
+                        op="sigGen"
+                        deterministic=g["deterministic"]
+                        if type(deterministic) is not bool: raise ValueError("INVALID_DETERMINISTIC_FLAG")
+                        if deterministic:
+                            if "rnd" in t: raise ValueError("UNEXPECTED_RANDOMNESS")
+                            rnd=bytes(32)
+                        else:
+                            rnd=hx("rnd")
+                            if len(rnd)!=32: raise ValueError("INVALID_RANDOMNESS_LENGTH")
                         ok=alg._sign_internal(hx("sk"),hx("message"),rnd)==hx("signature")
                     else:
                         op="sigVer"; pk=bytes.fromhex(t.get("pk",g.get("pk","")))
