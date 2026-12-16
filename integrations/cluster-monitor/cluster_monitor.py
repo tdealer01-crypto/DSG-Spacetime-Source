@@ -143,6 +143,8 @@ def finalize(result, outbox):
                  "snapshot_sha256": result.get("snapshot_sha256"),
                  "request_sha256": result.get("request_sha256"),
                  "checks": [{"name": c["name"], "status": c["status"]} for c in result["checks"]]}
+        if "pqc" in result:
+            alert["pqc_input_sha256"] = result["pqc"].get("input_sha256")
         alert_id = digest(alert)
         try:
             atomic_json(Path(outbox) / (alert_id + ".json"), dict(alert, alert_id=alert_id))
@@ -157,6 +159,7 @@ def main(argv=None):
     parser.add_argument("--snapshot", type=Path, required=True)
     parser.add_argument("--request", required=True)
     parser.add_argument("--candidate", type=int)
+    parser.add_argument("--pqc-evidence", type=Path, help="Optional offline PQC facts JSON; no live collection")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--outbox", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -166,6 +169,17 @@ def main(argv=None):
         result = {"schema": "dsg.cluster.monitor.v1", "scope": SCOPE, "status": "BLOCK",
                   "aimo_execution": "NOT_VERIFIED",
                   "checks": [{"name": "input", "status": "BLOCK", "reason": str(exc)[:200]}]}
+    if args.pqc_evidence is not None:
+        from pqc_evidence import load, evaluate as evaluate_pqc, combined_status
+        try:
+            pqc = evaluate_pqc(load(args.pqc_evidence), digest)
+        except Exception as exc:
+            pqc = {"status":"BLOCK","checks":[{"name":"pqc:input","status":"BLOCK","reason":str(exc)[:160]}]}
+        result["schema"] = "dsg.cluster.monitor.v2"
+        result["cluster_status"] = result["status"]
+        result["pqc"] = pqc
+        result["checks"].extend(pqc["checks"])
+        result["status"] = combined_status(result["checks"])
     result = finalize(result, args.outbox)
     try:
         atomic_json(args.output, result)
@@ -174,7 +188,7 @@ def main(argv=None):
         return 2
     print(json.dumps({"status": result["status"], "report": str(args.output),
                       "report_sha256": result["report_sha256"], "notification": result["notification"]}))
-    return {"PASS": 0, "FAIL": 1, "BLOCK": 2}[result["status"]]
+    return {"PASS": 0, "FAIL": 1, "BLOCK": 2, "UNKNOWN": 2}[result["status"]]
 
 if __name__ == "__main__":
     sys.exit(main())

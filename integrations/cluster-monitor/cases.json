@@ -1,0 +1,232 @@
+[
+  {
+    "id": "kem_512",
+    "rule": "kem_parameter",
+    "facts": {
+      "parameter": 512
+    },
+    "expected": "FAIL",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "kem_768",
+    "rule": "kem_parameter",
+    "facts": {
+      "parameter": 768
+    },
+    "expected": "FAIL",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "kem_1024",
+    "rule": "kem_parameter",
+    "facts": {
+      "parameter": 1024
+    },
+    "expected": "PASS",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "kem_unknown",
+    "rule": "kem_parameter",
+    "facts": {},
+    "expected": "UNKNOWN",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "dsa_44",
+    "rule": "dsa_parameter",
+    "facts": {
+      "parameter": 44
+    },
+    "expected": "FAIL",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "dsa_65",
+    "rule": "dsa_parameter",
+    "facts": {
+      "parameter": 65
+    },
+    "expected": "FAIL",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "dsa_87",
+    "rule": "dsa_parameter",
+    "facts": {
+      "parameter": 87
+    },
+    "expected": "PASS",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "capability_only",
+    "rule": "pqc_observed",
+    "facts": {
+      "supported": true,
+      "configured": false
+    },
+    "expected": "UNKNOWN",
+    "origin": "published_summary_fixture"
+  },
+  {
+    "id": "negotiation_classical",
+    "rule": "pqc_observed",
+    "facts": {
+      "negotiated_pqc": false
+    },
+    "expected": "FAIL",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "negotiation_hybrid",
+    "rule": "pqc_observed",
+    "facts": {
+      "negotiated_pqc": true
+    },
+    "expected": "PASS",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "storage_config_only",
+    "rule": "wire_encrypted",
+    "facts": {
+      "configured": 2
+    },
+    "expected": "UNKNOWN",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "storage_sample",
+    "rule": "wire_encrypted",
+    "facts": {
+      "encrypted": 6225,
+      "plain": 0
+    },
+    "expected": "PASS",
+    "origin": "published_summary_fixture"
+  },
+  {
+    "id": "storage_mixed",
+    "rule": "wire_encrypted",
+    "facts": {
+      "encrypted": 9,
+      "plain": 1
+    },
+    "expected": "FAIL",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "storage_empty",
+    "rule": "wire_encrypted",
+    "facts": {
+      "encrypted": 0,
+      "plain": 0
+    },
+    "expected": "UNKNOWN",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "signing_conflict",
+    "rule": "reported_consistency",
+    "facts": {
+      "reported_signed": false,
+      "observed_signed": true
+    },
+    "expected": "FAIL",
+    "origin": "published_summary_fixture"
+  },
+  {
+    "id": "signing_agreement",
+    "rule": "reported_consistency",
+    "facts": {
+      "reported_signed": true,
+      "observed_signed": true
+    },
+    "expected": "PASS",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "signing_unknown",
+    "rule": "reported_consistency",
+    "facts": {
+      "reported_signed": false
+    },
+    "expected": "UNKNOWN",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "session_stale",
+    "rule": "session_fresh",
+    "facts": {
+      "renewed_after_change": false
+    },
+    "expected": "FAIL",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "session_missing",
+    "rule": "session_fresh",
+    "facts": {},
+    "expected": "UNKNOWN",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "session_fresh",
+    "rule": "session_fresh",
+    "facts": {
+      "renewed_after_change": true
+    },
+    "expected": "PASS",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "rollback_missing",
+    "rule": "rollback",
+    "facts": {
+      "restored_config": true
+    },
+    "expected": "UNKNOWN",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "rollback_good",
+    "rule": "rollback",
+    "facts": {
+      "restored_config": true,
+      "remeasured": true
+    },
+    "expected": "PASS",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "rollback_bad",
+    "rule": "rollback",
+    "facts": {
+      "restored_config": false,
+      "remeasured": true
+    },
+    "expected": "FAIL",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "bad_count",
+    "rule": "wire_encrypted",
+    "facts": {
+      "encrypted": -1,
+      "plain": 0
+    },
+    "expected": "BLOCK",
+    "origin": "synthetic_fixture"
+  },
+  {
+    "id": "bad_bool",
+    "rule": "pqc_observed",
+    "facts": {
+      "negotiated_pqc": 1
+    },
+    "expected": "BLOCK",
+    "origin": "synthetic_fixture"
+  }
+]

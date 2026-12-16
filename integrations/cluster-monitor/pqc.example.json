@@ -1,0 +1,28 @@
+{
+  "schema": "dsg.cluster.pqc.v1",
+  "origin": "fixture",
+  "checks": [
+    {
+      "id": "kem",
+      "rule": "kem_parameter",
+      "facts": {
+        "parameter": 1024
+      }
+    },
+    {
+      "id": "storage",
+      "rule": "wire_encrypted",
+      "facts": {
+        "encrypted": 10,
+        "plain": 0
+      }
+    },
+    {
+      "id": "session",
+      "rule": "session_fresh",
+      "facts": {
+        "renewed_after_change": true
+      }
+    }
+  ]
+}

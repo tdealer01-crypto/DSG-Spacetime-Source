@@ -1,4 +1,4 @@
-# DSG Cluster Verification Monitor — R1 draft
+# DSG Cluster Verification Monitor — R2 integration candidate
 
 A separate read-only evaluation adapter extending PR #5. Existing Mesh files and core runtime are not changed. Reuses PR #5 digest, aggregation and atomic JSON persistence. No cluster commands, credentials, external webhooks, live Microsoft API, or production access.
 
@@ -26,3 +26,15 @@ Snapshot data must be labeled fixture or operator_export. No actual ClusterTriag
 - Recheck Mesh regression; grant separate external evaluation permission, then package the exact tested SHA. No production deployment or external notification.
 
 Historical baseline: https://github.com/tdealer01-crypto/DSG-Spacetime-Source/pull/5#issuecomment-7455811891
+
+## Optional PQC evidence (R2)
+
+R2 adds ordinary Python/JSON files; no CMR, PNG, GPU, private runtime or network access is needed. Existing CLI without the optional argument remains R1-compatible. Use the same pinned Z3 dependency (`z3-solver==4.13.3.0`) and standalone verifier. From this directory:
+
+```sh
+python3 -m unittest discover -p 'test_*.py' -v
+python3 pqc_policy.py
+python3 cluster_monitor.py --snapshot snapshot.example.json --request 'Take 2 nodes offline; keep at least 6 active nodes; reserve 50 GiB; keep at least 100 GiB free.' --pqc-evidence pqc.example.json --output report.json --outbox outbox
+```
+
+With PQC input the report is v2, retaining the cluster verdict and adding the PQC verdict, per-predicate counterexamples, supplied-input and report hashes. FAIL dominates BLOCK, then UNKNOWN, then PASS. Exit codes 0 PASS, 1 FAIL, 2 BLOCK/UNKNOWN. No encryption changes, probe or remote execution. A PASS is limited to supplied facts and selected predicates, not authenticated traffic or full CNSA compliance. The sample is synthetic. Twenty-five prior policy fixtures (22 synthetic and three derived from published summary) are copied as ordinary files; they are not NIST ACVP vectors or raw M10 data. Reference: [NIST FIPS 203](https://csrc.nist.gov/pubs/fips/203/final), [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final), [NSA CNSA](https://www.nsa.gov/Resources/CNSA-Suite/), [M10 lab summary](https://clustertriage.com/en/blog/preparing-m10-encryption-quantum-readiness/). No actual M10 export mapping, Windows quorum or protocol implementation validated. Only requested predicates are assessed; a partial list does not prove overall readiness. External evaluation rights remain as above.
